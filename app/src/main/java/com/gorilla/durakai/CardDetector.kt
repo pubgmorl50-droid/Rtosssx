@@ -25,8 +25,8 @@ class CardDetector(private val context: Context) {
             val matches = Core.findNonZero(result, Mat())
             for (i in 0 until matches.rows()) {
                 val p = matches.get(i, 0)
-                if (p != null && result.get(p.y.toInt(), p.x.toInt())[0] > threshold) {
-                    results.add(DetectedCard(cardName, p.x.toInt(), p.y.toInt()))
+                if (p != null && result.get(p[1].toInt(), p[0].toInt())[0] > threshold) {
+                    results.add(DetectedCard(cardName, p[0].toInt(), p[1].toInt()))
                 }
             }
         }

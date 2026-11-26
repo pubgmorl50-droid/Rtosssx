@@ -25,7 +25,9 @@ class ScreenCaptureService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        startForegroundService()
         val resultCode = intent?.getIntExtra("resultCode", -1) ?: -1
+        @Suppress("DEPRECATION")
         val data = intent?.getParcelableExtra<Intent>("data")
         if (resultCode == Activity.RESULT_OK && data != null) {
             val projectionManager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
@@ -33,6 +35,21 @@ class ScreenCaptureService : Service() {
             startCapture()
         }
         return START_STICKY
+    }
+
+    private fun startForegroundService() {
+        val channelId = "screen_capture"
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(channelId, "Screen Capture", NotificationManager.IMPORTANCE_LOW)
+            notificationManager.createNotificationChannel(channel)
+        }
+        val notification = Notification.Builder(this, channelId)
+            .setContentTitle("Durak AI")
+            .setContentText("Анализ экрана...")
+            .setSmallIcon(android.R.drawable.ic_menu_camera)
+            .build()
+        startForeground(1, notification)
     }
 
     private fun startCapture() {
@@ -93,3 +110,4 @@ class ScreenCaptureService : Service() {
         super.onDestroy()
     }
 }
+
